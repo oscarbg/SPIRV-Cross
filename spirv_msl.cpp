@@ -10417,8 +10417,10 @@ void CompilerMSL::emit_barrier(uint32_t id_exe_scope, uint32_t id_mem_scope, uin
 
 	bar_stmt += ");";
 
-	//statement(bar_stmt);
-	statement("atomic_thread_fence(mem_flags::mem_device, memory_order::memory_order_seq_cst);");
+	if (mem_sem & (MemorySemanticsSubgroupMemoryMask | MemorySemanticsWorkgroupMemoryMask))
+		statement(bar_stmt);
+	if (mem_sem & (MemorySemanticsUniformMemoryMask | MemorySemanticsCrossWorkgroupMemoryMask))
+		statement("atomic_thread_fence(mem_flags::mem_device, memory_order::memory_order_seq_cst);");
 	
 	assert(current_emitting_block);
 	flush_control_dependent_expressions(current_emitting_block->self);
